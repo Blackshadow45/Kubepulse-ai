@@ -1,0 +1,29 @@
+name: KubePulse AI CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build inference image
+        run: docker build -t kubepulse-inference:ci ./app
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "kubepulse-inference:ci"
+          format: "table"
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: "HIGH,CRITICAL"
