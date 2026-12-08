@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubepulse-gpu-worker
+  labels:
+    app: kubepulse-gpu-worker
+    workload-type: gpu-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubepulse-gpu-worker
+  template:
+    metadata:
+      labels:
+        app: kubepulse-gpu-worker
+        gpu-slice: quarter
+    spec:
+      nodeSelector:
+        accelerator: nvidia-gpu
+      tolerations:
+        - key: "nvidia.com/gpu"
+          operator: "Exists"
+          effect: "NoSchedule"
+      containers:
+        - name: gpu-inference
+          image: kubepulse-inference:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_NAME
+              value: "llama-3-8b-gpu-sliced"
+            - name: GPU_HOURLY_RATE_USD
+              value: "2.50"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+              nvidia.com/gpu: "1"
