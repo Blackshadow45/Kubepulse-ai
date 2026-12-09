@@ -109,11 +109,13 @@ PLAYGROUND_HTML = """<!DOCTYPE html>
   </div>
 
   <script>
+    const sep = String.fromCharCode(10);
+
     async function refreshMetrics() {
       const res = await fetch('/metrics');
       const txt = await res.text();
-      const lines = txt.split('\n').filter(l => l.startsWith('kubepulse_') && !l.startsWith('#'));
-      document.getElementById('metricsBox').textContent = lines.join('\n') || 'No kubepulse metrics yet.';
+      const lines = txt.split(sep).map(s => s.trim()).filter(l => l.indexOf('kubepulse_') === 0 && l.indexOf('#') !== 0);
+      document.getElementById('metricsBox').textContent = lines.join(sep) || 'No kubepulse metrics yet.';
     }
 
     async function runInference() {
