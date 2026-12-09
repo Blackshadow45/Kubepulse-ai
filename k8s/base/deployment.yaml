@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: inference
-          image: kubepulse-inference:v2
+          image: kubepulse-inference:v3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
